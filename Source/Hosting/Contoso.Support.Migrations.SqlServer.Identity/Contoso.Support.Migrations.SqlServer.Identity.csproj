@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="MMCA.Common.Infrastructure" />
+    <ProjectReference Include="..\..\Modules\Identity\Contoso.Support.Identity.Infrastructure\Contoso.Support.Identity.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="AwesomeAssertions" />
+    <PackageReference Include="bunit" />
+    <PackageReference Include="Moq" />
+    <!-- BunitComponentTestBase: MudBlazor services, loose JSInterop, localization and the toast facades. -->
+    <PackageReference Include="MMCA.Common.Testing.UI" />
+    <!-- The booted-host tier: the real UI host in-process (WebApplicationFactory) and the framework's
+         host conformance bases (security headers, circuit ceiling, edge rate limiter). -->
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="MMCA.Common.Testing" />
+    <PackageReference Include="coverlet.collector">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\Source\Hosts\UI\Contoso.Support.UI.Web\Contoso.Support.UI.Web.csproj" />
+  </ItemGroup>
+</Project>

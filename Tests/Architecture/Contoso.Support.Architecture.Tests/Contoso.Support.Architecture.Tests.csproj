@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="AwesomeAssertions" />
+    <PackageReference Include="coverlet.collector">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Framework anchors -->
+    <PackageReference Include="MMCA.Common.Shared" />
+    <PackageReference Include="MMCA.Common.Domain" />
+    <PackageReference Include="MMCA.Common.Application" />
+    <PackageReference Include="MMCA.Common.Infrastructure" />
+    <PackageReference Include="MMCA.Common.API" />
+    <!-- Shared fitness-function rule library + abstract test bases -->
+    <PackageReference Include="MMCA.Common.Testing.Architecture" />
+    <!-- DecoratorPipelineOrderTestsBase (a runtime DI fitness function) plus its test doubles -->
+    <PackageReference Include="MMCA.Common.Testing" />
+    <PackageReference Include="Moq" />
+    <!-- Orders module layers -->
+    <ProjectReference Include="..\..\..\Source\Modules\Orders\Contoso.Support.Orders.Domain\Contoso.Support.Orders.Domain.csproj" />
+    <ProjectReference Include="..\..\..\Source\Modules\Orders\Contoso.Support.Orders.Application\Contoso.Support.Orders.Application.csproj" />
+    <ProjectReference Include="..\..\..\Source\Modules\Orders\Contoso.Support.Orders.Infrastructure\Contoso.Support.Orders.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\Source\Modules\Orders\Contoso.Support.Orders.Shared\Contoso.Support.Orders.Shared.csproj" />
+    <ProjectReference Include="..\..\..\Source\Modules\Orders\Contoso.Support.Orders.API\Contoso.Support.Orders.API.csproj" />
+    <!-- Identity module layers -->
+    <ProjectReference Include="..\..\..\Source\Modules\Identity\Contoso.Support.Identity.Domain\Contoso.Support.Identity.Domain.csproj" />
+    <ProjectReference Include="..\..\..\Source\Modules\Identity\Contoso.Support.Identity.Application\Contoso.Support.Identity.Application.csproj" />
+    <ProjectReference Include="..\..\..\Source\Modules\Identity\Contoso.Support.Identity.Infrastructure\Contoso.Support.Identity.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\Source\Modules\Identity\Contoso.Support.Identity.Shared\Contoso.Support.Identity.Shared.csproj" />
+    <ProjectReference Include="..\..\..\Source\Modules\Identity\Contoso.Support.Identity.API\Contoso.Support.Identity.API.csproj" />
+    <ProjectReference Include="..\..\..\Source\Modules\Billing\Contoso.Support.Billing.Domain\Contoso.Support.Billing.Domain.csproj" />
+    <ProjectReference Include="..\..\..\Source\Modules\Billing\Contoso.Support.Billing.Application\Contoso.Support.Billing.Application.csproj" />
+    <ProjectReference Include="..\..\..\Source\Modules\Billing\Contoso.Support.Billing.Infrastructure\Contoso.Support.Billing.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\Source\Modules\Billing\Contoso.Support.Billing.Shared\Contoso.Support.Billing.Shared.csproj" />
+    <ProjectReference Include="..\..\..\Source\Modules\Billing\Contoso.Support.Billing.API\Contoso.Support.Billing.API.csproj" />
+    <!-- The API host: WebHostRegistrationSnapshotTests runs its entry point up to builder.Build() to
+         capture the composed registration graph. -->
+    <ProjectReference Include="..\..\..\Source\Hosts\Contoso.Support.Web\Contoso.Support.Web.csproj" />
+    <!-- The UI host: SupportArchitectureMap registers it as the module's UI layer. Both hosts copy an
+         appsettings.json into this output folder under the same name, so no test reads settings from
+         here: every settings test reads the host's own folder under Source/. -->
+    <ProjectReference Include="..\..\..\Source\Hosts\UI\Contoso.Support.UI.Web\Contoso.Support.UI.Web.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Build order only: DesignTimeFactoryHostSettingsTests loads the migrations assembly from that
+         project's own output. ReferenceOutputAssembly false keeps it out of this output folder, so its
+         generated migration code is neither compiled against nor counted toward coverage. -->
+    <ProjectReference Include="..\..\..\Source\Hosting\Contoso.Support.Migrations.SqlServer.Orders\Contoso.Support.Migrations.SqlServer.Orders.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+</Project>

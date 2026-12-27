@@ -1,0 +1,76 @@
+<Project>
+  <!-- Optional: copy local.props.template to local.props to build against MMCA.Common source instead
+       of the NuGet packages. Whether that file is tracked or ignored is .gitignore's call: this
+       reference seed keeps local.props in git (unlike Store/ADC, and unlike a generated app, which
+       ignores it). The swap itself lives in Directory.Build.targets. -->
+  <Import Project="local.props" Condition="Exists('local.props')" />
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>preview</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <AnalysisMode>All</AnalysisMode>
+    <CodeAnalysisTreatWarningsAsErrors>true</CodeAnalysisTreatWarningsAsErrors>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591;RMG020;EXTEXP0001</NoWarn>
+  </PropertyGroup>
+
+  <!-- Test-wide suppressions (mirrors MMCA.Common): xUnit1051 (CancellationToken propagation) for
+       every test project; CA2263 (prefer generic overload) for the reflection-based architecture
+       tests. Kept here so individual test csproj files carry no per-project NoWarn duplication. -->
+  <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('Tests'))">
+    <NoWarn>$(NoWarn);xUnit1051</NoWarn>
+  </PropertyGroup>
+  <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Architecture.Tests'))">
+    <NoWarn>$(NoWarn);CA2263</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(MSBuildProjectExtension)' != '.dcproj'">
+    <PackageReference Include="Meziantou.Analyzer">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Roslynator.Analyzers">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="SonarAnalyzer.CSharp">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="StyleCop.Analyzers">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <!-- Module identifier type aliases linked into every project solution-wide, so an alias may only
+       name a primitive: a strongly typed identifier gets NO alias, because it is a type of its module
+       that another module's projects cannot reference, and code names the wrapper directly. Not
+       linked into the orchestration project (it does not reference its projects' assemblies) or the
+       template pack (it compiles with no references), neither of which uses an alias. -->
+  <ItemGroup Condition="'$(MSBuildProjectExtension)' != '.dcproj' and '$(IsAspireHost)' != 'true' and '$(PackageType)' != 'Template'">
+    <Compile Include="$(MSBuildThisFileDirectory)Source\Modules\Orders\Contoso.Support.Orders.Shared\Contoso.Support.Orders.GlobalUsings.IdentifierType.cs"
+             Link="GlobalUsings\Contoso.Support.Orders.GlobalUsings.IdentifierType.cs"
+             Condition="'$(MSBuildProjectName)' != 'Contoso.Support.Orders.Shared'" />
+    <Compile Include="$(MSBuildThisFileDirectory)Source\Modules\Identity\Contoso.Support.Identity.Shared\Contoso.Support.Identity.GlobalUsings.IdentifierType.cs"
+             Link="GlobalUsings\Contoso.Support.Identity.GlobalUsings.IdentifierType.cs"
+             Condition="'$(MSBuildProjectName)' != 'Contoso.Support.Identity.Shared'" />
+    <Compile Include="$(MSBuildThisFileDirectory)Source\Modules\Billing\Contoso.Support.Billing.Shared\Contoso.Support.Billing.GlobalUsings.IdentifierType.cs"
+             Link="GlobalUsings\Contoso.Support.Billing.GlobalUsings.IdentifierType.cs"
+             Condition="'$(MSBuildProjectName)' != 'Contoso.Support.Billing.Shared'" />
+  </ItemGroup>
+
+  <!-- OpenAPI for extracted service hosts (added in the extraction phase) -->
+  <ItemGroup Condition="$(MSBuildProjectName.EndsWith('.Service'))">
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <!-- The EF provider. The engineName rename turns this id into
+         Microsoft.EntityFrameworkCore.Sqlite for the sqlite database option, but PostgreSQL's
+         provider is Npgsql.EntityFrameworkCore.PostgreSQL, which shares no substring with it, so
+         that branch is injected as a sibling postgresql region by build/templates/stage.ps1. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="MMCA.Common.Infrastructure" />
+    <ProjectReference Include="..\..\Modules\Orders\Contoso.Support.Orders.Infrastructure\Contoso.Support.Orders.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="MMCA.Common.Application" />
+    <ProjectReference Include="..\Contoso.Support.Identity.Domain\Contoso.Support.Identity.Domain.csproj" />
+    <ProjectReference Include="..\Contoso.Support.Identity.Shared\Contoso.Support.Identity.Shared.csproj" />
+  </ItemGroup>
+</Project>

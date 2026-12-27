@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Browser.Tab" xml:space="preserve">
+    <value>Orders de la mesa de ayuda</value>
+  </data>
+  <data name="Heading" xml:space="preserve">
+    <value>Orders de soporte</value>
+  </data>
+  <data name="Section.Open" xml:space="preserve">
+    <value>Abrir un order</value>
+  </data>
+  <data name="Field.Title" xml:space="preserve">
+    <value>Título</value>
+  </data>
+  <data name="Validation.TitleRequired" xml:space="preserve">
+    <value>Escriba un título.</value>
+  </data>
+  <data name="Field.Description" xml:space="preserve">
+    <value>Descripción</value>
+  </data>
+  <data name="Validation.DescriptionRequired" xml:space="preserve">
+    <value>Escriba una descripción.</value>
+  </data>
+  <data name="Button.LoadMore" xml:space="preserve">
+    <value>Cargar más</value>
+  </data>
+  <data name="Button.Open" xml:space="preserve">
+    <value>Abrir</value>
+  </data>
+  <data name="Column.Id" xml:space="preserve">
+    <value>Id</value>
+  </data>
+  <data name="Column.Title" xml:space="preserve">
+    <value>Título</value>
+  </data>
+  <data name="Column.Status" xml:space="preserve">
+    <value>Estado</value>
+  </data>
+  <data name="Column.Requester" xml:space="preserve">
+    <value>Solicitante</value>
+  </data>
+  <data name="Column.Actions" xml:space="preserve">
+    <value>Acciones</value>
+  </data>
+  <data name="Button.View" xml:space="preserve">
+    <value>Ver</value>
+  </data>
+  <data name="Aria.View" xml:space="preserve">
+    <value>Ver el order n.º {0}</value>
+  </data>
+  <data name="Aria.Delete" xml:space="preserve">
+    <value>Eliminar el order n.º {0}</value>
+  </data>
+  <data name="Aria.ChangeStatus" xml:space="preserve">
+    <value>Cambiar el estado del order n.º {0}</value>
+  </data>
+  <data name="Button.New" xml:space="preserve">
+    <value>Nuevo order</value>
+  </data>
+  <data name="Table.Label" xml:space="preserve">
+    <value>Orders de soporte</value>
+  </data>
+  <data name="Live.Loading" xml:space="preserve">
+    <value>Cargando orders</value>
+  </data>
+  <data name="Live.RowCount" xml:space="preserve">
+    <value>{0} orders en la lista</value>
+  </data>
+  <data name="Empty.Message" xml:space="preserve">
+    <value>Aún no hay orders. Abra uno arriba.</value>
+  </data>
+  <data name="Snackbar.LoadFailed" xml:space="preserve">
+    <value>No se pudieron cargar los orders: {0}</value>
+  </data>
+  <data name="Dialog.Delete.Heading" xml:space="preserve">
+    <value>Eliminar order</value>
+  </data>
+  <data name="Dialog.Delete.Message" xml:space="preserve">
+    <value>¿Eliminar el order n.º {0}? Sus comentarios también se eliminarán.</value>
+  </data>
+  <data name="Dialog.Delete.Confirm" xml:space="preserve">
+    <value>Eliminar</value>
+  </data>
+  <data name="Dialog.Cancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="Snackbar.Deleted" xml:space="preserve">
+    <value>Order eliminado.</value>
+  </data>
+  <data name="Snackbar.DeleteFailed" xml:space="preserve">
+    <value>No se pudo eliminar: {0}</value>
+  </data>
+  <data name="Snackbar.RequiredFields" xml:space="preserve">
+    <value>Complete los campos obligatorios.</value>
+  </data>
+  <data name="Snackbar.Opened" xml:space="preserve">
+    <value>Order abierto.</value>
+  </data>
+  <data name="Snackbar.OpenFailed" xml:space="preserve">
+    <value>No se pudo abrir el order: {0}</value>
+  </data>
+  <data name="Status.Open" xml:space="preserve">
+    <value>Abierto</value>
+  </data>
+  <data name="Status.Closed" xml:space="preserve">
+    <value>Cerrado</value>
+  </data>
+  <data name="Status.Resolved" xml:space="preserve">
+    <value>Resuelto</value>
+  </data>
+  <data name="Status.InProgress" xml:space="preserve">
+    <value>En curso</value>
+  </data>
+</root>

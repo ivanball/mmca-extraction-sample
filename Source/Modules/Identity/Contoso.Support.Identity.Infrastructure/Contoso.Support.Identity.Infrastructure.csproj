@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="MMCA.Common.Infrastructure" />
+    <ProjectReference Include="..\Contoso.Support.Identity.Application\Contoso.Support.Identity.Application.csproj" />
+  </ItemGroup>
+</Project>

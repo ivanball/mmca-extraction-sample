@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="@System.Globalization.CultureInfo.CurrentCulture.TwoLetterISOLanguageName">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
+    @* No web-font link: the security headers' Content-Security-Policy allows styles and fonts from
+       this origin only, so a third-party font stylesheet would be refused. MudBlazor's type scale
+       falls back to Helvetica, Arial and the system sans-serif; self-host a font under wwwroot to brand it. *@
+    <link rel="stylesheet" href="_content/MudBlazor/MudBlazor.min.css" />
+    @* The framework stylesheet carries the shared accessibility primitives this host relies on: the
+       visually-hidden helper behind the live regions, the keyboard focus ring on the page heading,
+       and the z-index variable the skip link resolves against. *@
+    <link rel="stylesheet" href="_content/MMCA.Common.UI/app.css" />
+    @* The scoped-css bundle. Without this link the layout's own .razor.css never reaches the browser,
+       which is what styles the skip link. *@
+    <link rel="stylesheet" href="Contoso.Support.UI.Web.styles.css" />
+    @* The manifest and the touch icon make the site installable, with the framework service worker
+       (MapCommonServiceWorker in Program.cs, pwa-register.js below) supplying the offline page.
+       Replace the icons and the manifest's colours with the app's own brand. *@
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#1565C0" />
+    <HeadOutlet @rendermode="PageRenderMode" />
+</head>
+
+<body>
+    <Routes @rendermode="PageRenderMode" />
+    <script src="_framework/blazor.web.js"></script>
+    <script src="_content/MudBlazor/MudBlazor.min.js"></script>
+    @* The framework's session script: mmcaAuthHandoff.setCookie posts the circuit's protected handoff
+       to /auth/session-cookie/handoff after a sign-in (that answer sets the HttpOnly session cookies),
+       mmcaAuthHandoff.getToken gives the circuit its token, and mmcaAuthCookie.clear deletes the
+       cookies on sign-out. Without it a sign-in never reaches the cookies. *@
+    <script src="_content/MMCA.Common.UI/mmca-auth-cookie.js"></script>
+    <script src="_content/MMCA.Common.UI.Web/pwa-register.js"></script>
+</body>
+
+</html>
+
+@code {
+    // A page that opts out of interactive routing (the framework /Error page) renders statically: the
+    // interactive router does not know it and would answer it with "Page Not Found" once the circuit
+    // starts (ADC Run 17 U-58). Every other page runs in a Server circuit.
+    private IComponentRenderMode? PageRenderMode =>
+        HttpContext.AcceptsInteractiveRouting() ? RenderMode.InteractiveServer : null;
+
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+}

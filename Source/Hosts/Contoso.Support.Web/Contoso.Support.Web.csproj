@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <!-- The readiness checks for every engine (SQL Server, PostgreSQL, SQLite) ship inside
+         MMCA.Common.Aspire, so the host takes no per-engine health-check package. -->
+    <PackageReference Include="MMCA.Common.Aspire" />
+    <!-- The Azure adapter: Key Vault configuration, the Azure Monitor exporter, the persisted
+         DataProtection key ring, and the SqlClient Entra provider managed-identity SQL sign-in needs.
+         Each is inert until configured, so a local run takes no Azure dependency. -->
+    <PackageReference Include="MMCA.Common.Azure" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Hosting\Contoso.Support.Migrations.SqlServer.Orders\Contoso.Support.Migrations.SqlServer.Orders.csproj" />
+    <ProjectReference Include="..\..\Modules\Orders\Contoso.Support.Orders.API\Contoso.Support.Orders.API.csproj" />
+    <ProjectReference Include="..\..\Hosting\Contoso.Support.Migrations.SqlServer.Identity\Contoso.Support.Migrations.SqlServer.Identity.csproj" />
+    <ProjectReference Include="..\..\Modules\Identity\Contoso.Support.Identity.API\Contoso.Support.Identity.API.csproj" />
+    <ProjectReference Include="..\..\Hosting\Contoso.Support.Migrations.SqlServer.Billing\Contoso.Support.Migrations.SqlServer.Billing.csproj" />
+    <ProjectReference Include="..\..\Modules\Billing\Contoso.Support.Billing.API\Contoso.Support.Billing.API.csproj" />
+  </ItemGroup>
+  <!-- Source-mode pin (temporary): MMCA.Common.Aspire built from source pulls these transitively at the
+       bumped versions; CPM does not pin transitive versions, so VS under-resolves them and AddServiceDefaults
+       fails to load. Direct references let CPM pin them. Remove after MMCA.Common is released and consumers
+       bump (package mode then resolves these consistently). -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.ServiceDiscovery" />
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" />
+    <PackageReference Include="OpenTelemetry.Api" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" />
+  </ItemGroup>
+</Project>

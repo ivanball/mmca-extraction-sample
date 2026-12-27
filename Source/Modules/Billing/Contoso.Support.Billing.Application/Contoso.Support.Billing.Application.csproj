@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="MMCA.Common.Application" />
+    <PackageReference Include="Riok.Mapperly" PrivateAssets="all" />
+    <ProjectReference Include="..\Contoso.Support.Billing.Domain\Contoso.Support.Billing.Domain.csproj" />
+    <ProjectReference Include="..\Contoso.Support.Billing.Shared\Contoso.Support.Billing.Shared.csproj" />
+    <!-- The Shared project of Orders only: the event Billing reacts to. -->
+    <ProjectReference Include="..\..\Orders\Contoso.Support.Orders.Shared\Contoso.Support.Orders.Shared.csproj" />
+  </ItemGroup>
+</Project>

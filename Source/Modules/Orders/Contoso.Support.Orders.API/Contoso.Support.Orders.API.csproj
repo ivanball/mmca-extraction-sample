@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="MMCA.Common.API" />
+    <ProjectReference Include="..\Contoso.Support.Orders.Application\Contoso.Support.Orders.Application.csproj" />
+    <ProjectReference Include="..\Contoso.Support.Orders.Infrastructure\Contoso.Support.Orders.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

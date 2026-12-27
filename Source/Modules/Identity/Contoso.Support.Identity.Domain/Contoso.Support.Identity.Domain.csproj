@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <!-- The password material is internal to the account: the sign-in service reaches it through the
+         framework's IAuthUser, the entity configuration maps it, and the tests read it back. -->
+    <InternalsVisibleTo Include="Contoso.Support.Identity.Application" />
+    <InternalsVisibleTo Include="Contoso.Support.Identity.Infrastructure" />
+    <InternalsVisibleTo Include="Contoso.Support.Identity.Domain.Tests" />
+    <InternalsVisibleTo Include="Contoso.Support.Identity.Application.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="MMCA.Common.Domain" />
+    <ProjectReference Include="..\Contoso.Support.Identity.Shared\Contoso.Support.Identity.Shared.csproj" />
+  </ItemGroup>
+</Project>

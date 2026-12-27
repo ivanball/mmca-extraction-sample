@@ -1,0 +1,466 @@
+@page "/orders/{Id:int}"
+@attribute [Authorize]
+@inject SupportApiClient Api
+@inject IToastService Toast
+@inject NavigationManager Nav
+@inject IAppDialogService Dialog
+@inject Microsoft.Extensions.Localization.IStringLocalizer<OrderDetail> L
+
+<PageHeading Text="@(L["Browser.Tab", Id].Value)" />
+
+<MudButton StartIcon="@Icons.Material.Filled.ArrowBack" OnClick="GoBack" Class="mb-4">@L["Button.Back"]</MudButton>
+@* The full edit page (OrderEdit) and the order's change history (OrderHistory), oldest first. *@
+<MudButton StartIcon="@Icons.Material.Filled.Edit" Href="@($"/orders/{Id}/edit")" Class="mb-4 ml-2">@L["Button.Edit"]</MudButton>
+<MudButton StartIcon="@Icons.Material.Filled.History" Href="@($"/orders/{Id}/history")" Class="mb-4 ml-2">@L["Button.History"]</MudButton>
+<MudButton StartIcon="@Icons.Material.Filled.Delete" Color="Color.Error" OnClick="DeleteAsync" Disabled="_busy" Class="mb-4 ml-2">
+    @L["Button.Delete"]
+</MudButton>
+
+@if (_order is null)
+{
+    @* The framework's loading placeholder is a role="status" live region, so the wait is announced
+       rather than rendered as a silent line of text. *@
+    <PageLoadingState Label="@L["Loading", Id].Value" />
+}
+else
+{
+    @* HtmlTag, not just the type scale: Routes.razor focuses Selector="h1" on every navigation, and
+       Typo.h4 alone renders an h4 that the selector never matches (WCAG 1.3.1 / 2.4.1). *@
+    <MudText Typo="Typo.h4" HtmlTag="h1" GutterBottom="true">@L["Heading", _order.Id]</MudText>
+
+    <MudPaper Class="pa-4 mb-6" Elevation="1">
+        <SectionHeading>@L["Section.Details"]</SectionHeading>
+        @* Required marks the control required for assistive technology; Error/ErrorText are what a
+           rejected save sets, so the failure lands ON the field instead of only in a toast that a
+           screen reader user never gets back to (WCAG 3.3.1). *@
+        <MudTextField @ref="_titleField" @bind-Value="_title" Label="@L["Field.Title"].Value" Variant="Variant.Outlined" Class="mb-3"
+                      MaxLength="OrderDTO.TitleMaxLength"
+                      Required="true" RequiredError="@L["Validation.TitleRequired"].Value"
+                      Error="_titleInvalid" ErrorText="@L["Validation.TitleRequired"].Value" />
+        <MudTextField @ref="_descriptionField" @bind-Value="_description" Label="@L["Field.Description"].Value" Variant="Variant.Outlined" Lines="3" Class="mb-3"
+                      MaxLength="OrderDTO.DescriptionMaxLength"
+                      Required="true" RequiredError="@L["Validation.DescriptionRequired"].Value"
+                      Error="_descriptionInvalid" ErrorText="@L["Validation.DescriptionRequired"].Value" />
+        @* A save changes this line without moving focus, so it is a polite live region: the new value
+           is announced instead of only repainting. *@
+        <MudText Typo="Typo.body2" Class="mb-3" role="status" aria-live="polite">
+            @* Enum display localizes via Status.* keys; the wire/enum value itself stays untranslated. *@
+            @L["Detail.Status"] <b>@L[$"Status.{_order.Status}"]</b>
+            &nbsp;&middot;&nbsp;
+            @L["Detail.Requester"] <b>@_order.RequesterUserId</b>
+        </MudText>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="SaveDetailsAsync" Disabled="_busy">
+            @L["Button.SaveDetails"]
+        </MudButton>
+    </MudPaper>
+
+    <MudPaper Class="pa-4 mb-6" Elevation="1">
+        <SectionHeading>@L["Section.Status"]</SectionHeading>
+        <MudGrid>
+            <MudItem xs="12" md="6">
+                <MudSelect T="OrderStatus" @bind-Value="_status" Label="@L["Field.Status"].Value" Variant="Variant.Outlined">
+                    @foreach (var status in Enum.GetValues<OrderStatus>())
+                    {
+                        <MudSelectItem Value="status">@L[$"Status.{status}"]</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" md="6" Class="d-flex align-center">
+                <MudButton Color="Color.Secondary" Variant="Variant.Filled" OnClick="ChangeStatusAsync" Disabled="_busy">
+                    @L["Button.ChangeStatus"]
+                </MudButton>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    <MudPaper Class="pa-4 mb-6" Elevation="1">
+        <SectionHeading>@L["Section.AddComment"]</SectionHeading>
+        <MudGrid>
+            <MudItem xs="12" md="10">
+                <MudTextField @ref="_newCommentField" @bind-Value="_newComment" Label="@L["Field.Comment"].Value" Variant="Variant.Outlined"
+                              MaxLength="OrderCommentDTO.BodyMaxLength"
+                              Required="true" RequiredError="@L["Validation.CommentRequired"].Value"
+                              Error="_newCommentInvalid" ErrorText="@L["Validation.CommentRequired"].Value" />
+            </MudItem>
+            <MudItem xs="12" md="2" Class="d-flex align-center">
+                <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="AddCommentAsync" Disabled="_busy" FullWidth="true">
+                    @L["Button.AddComment"]
+                </MudButton>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    <SectionHeading>@L["Section.Comments"]</SectionHeading>
+    @if (_order.Comments.Count == 0)
+    {
+        <MudText>@L["Empty.Comments"]</MudText>
+    }
+    else
+    {
+        @* A real list, not a run of sibling cards: the list role is what tells a reader how many
+           children there are and which one it is on (WCAG 1.3.1). The bullet is dropped because
+           the card inside supplies the visual separation. *@
+        <ul class="pa-0 ma-0 unmarked-list" aria-label="@L["Aria.CommentList"]">
+            @foreach (var comment in _order.Comments)
+            {
+                <li>
+                    <MudPaper Class="pa-3 mb-2" Outlined="true">
+                        @if (_editingCommentId == comment.Id)
+                        {
+                            <MudTextField @ref="_editCommentField" @bind-Value="_editCommentBody" Label="@L["Field.Comment"].Value"
+                                          Variant="Variant.Outlined" Class="mb-2" MaxLength="OrderCommentDTO.BodyMaxLength"
+                                          Required="true" RequiredError="@L["Validation.CommentRequired"].Value"
+                                          Error="_editCommentInvalid" ErrorText="@L["Validation.CommentRequired"].Value" />
+                            <MudButton Size="Size.Small" Color="Color.Primary" Variant="Variant.Filled"
+                                       OnClick="@(() => SaveCommentAsync(comment.Id))" Disabled="_busy">
+                                @L["Button.SaveComment"]
+                            </MudButton>
+                            <MudButton Size="Size.Small" OnClick="CancelEdit">@L["Button.CancelEdit"]</MudButton>
+                        }
+                        else
+                        {
+                            <div class="d-flex align-center justify-space-between">
+                                <div>
+                                    <MudText>@comment.Body</MudText>
+                                    <MudText Typo="Typo.caption">@L["Comment.By", comment.AuthorUserId]</MudText>
+                                </div>
+                                <div>
+                                    @* Icon-only buttons repeated once per child name nothing on their
+                                       own, and the ref is what lets leaving the editor put focus back
+                                       on the button that opened it (WCAG 2.4.3 / 4.1.2). *@
+                                    <MudIconButton @ref="_editButtons[comment.Id]" Icon="@Icons.Material.Filled.Edit" Size="Size.Small"
+                                                   OnClick="@(() => BeginEdit(comment))" Disabled="_busy"
+                                                   aria-label="@L["Aria.EditComment", comment.Id]" />
+                                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error"
+                                                   OnClick="@(() => RemoveCommentAsync(comment.Id))" Disabled="_busy"
+                                                   aria-label="@L["Aria.DeleteComment", comment.Id]" />
+                                </div>
+                            </div>
+                        }
+                    </MudPaper>
+                </li>
+            }
+        </ul>
+    }
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private OrderDTO? _order;
+    private string _title = string.Empty;
+    private string _description = string.Empty;
+    private OrderStatus _status;
+    private string _newComment = string.Empty;
+    private string _editCommentBody = string.Empty;
+    private OrderCommentId? _editingCommentId;
+    private bool _busy;
+
+    // Validation state per field, so a rejected save can mark the control invalid and put focus on
+    // it rather than only raising a toast (WCAG 3.3.1 / 3.3.3).
+    private MudTextField<string>? _titleField;
+    private bool _titleInvalid;
+
+    private MudTextField<string>? _descriptionField;
+    private bool _descriptionInvalid;
+
+    // Focus management for the inline editor. Opening it moves focus into the field; leaving it hands
+    // focus back to the button that opened it, which is the one a keyboard user was standing on
+    // (WCAG 2.4.3). The dictionary is keyed by child id because the buttons come from a loop.
+    private readonly Dictionary<OrderCommentId, MudIconButton> _editButtons = [];
+    private MudTextField<string>? _newCommentField;
+    private bool _newCommentInvalid;
+    private MudTextField<string>? _editCommentField;
+    private bool _editCommentInvalid;
+    private bool _focusEditor;
+    private OrderCommentId? _restoreFocusTo;
+
+    protected override async Task OnParametersSetAsync() => await LoadAsync();
+
+    // Focus has to move AFTER the render that creates (or removes) the editor, which is what this
+    // override is for. Both flags are one-shot: they are cleared as they are honored.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusEditor && _editCommentField is not null)
+        {
+            _focusEditor = false;
+            await _editCommentField.FocusAsync();
+        }
+
+        if (_restoreFocusTo is { } restoreId && _editButtons.TryGetValue(restoreId, out var button))
+        {
+            _restoreFocusTo = null;
+            await button.FocusAsync();
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        _busy = true;
+        try
+        {
+            // A missing order is a NotFound failure now, not a null value, so the one branch below
+            // covers both "gone" and "the call failed": TryGetValue unwraps the success and
+            // LocalizedErrorMessage composes whatever the API's ProblemDetails body reported.
+            var result = await Api.GetOrderAsync(Id);
+            if (result.TryGetValue(out var order))
+            {
+                _order = order;
+                _title = order.Title;
+                _description = order.Description;
+                _status = order.Status;
+            }
+            else
+            {
+                Toast.Error(L["Snackbar.LoadFailed", result.LocalizedErrorMessage(L) ?? string.Empty]);
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task SaveDetailsAsync()
+    {
+        // The write is conditional on the version this page loaded (ADR-035), so it needs the order
+        // in hand. The button only renders once it is there; the local makes that fact explicit.
+        var order = _order;
+        if (order is null)
+        {
+            return;
+        }
+
+        // One accumulator per field rather than one boolean expression: each optional field of the
+        // scaffold then occupies its own line, which is what lets a shape drop it whole.
+        _titleInvalid = string.IsNullOrWhiteSpace(_title);
+        _descriptionInvalid = string.IsNullOrWhiteSpace(_description);
+        bool missingRequired = _titleInvalid;
+        missingRequired = missingRequired || _descriptionInvalid;
+        if (missingRequired)
+        {
+            // The toast alone is a WCAG 3.3.1 gap: it says something is wrong, never which control,
+            // and it is gone before a reader reaches it. The per-field flags above put the message on
+            // the offending control; this puts the caret there too.
+            Toast.Warning(L["Snackbar.RequiredFields"]);
+            await FocusFirstInvalidAsync();
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            var result = await Api.UpdateOrderAsync(Id, _title, _description, order.RowVersion);
+            if (result.IsSuccess)
+            {
+                Toast.Success(L["Snackbar.Updated"]);
+                await LoadAsync();
+            }
+            else
+            {
+                Toast.Error(L["Snackbar.UpdateFailed", result.LocalizedErrorMessage(L) ?? string.Empty]);
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task ChangeStatusAsync()
+    {
+        var order = _order;
+        if (order is null)
+        {
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            var result = await Api.ChangeOrderStatusAsync(Id, _status, order.RowVersion);
+            if (result.IsSuccess)
+            {
+                Toast.Success(L["Snackbar.StatusUpdated"]);
+                await LoadAsync();
+            }
+            else
+            {
+                Toast.Error(L["Snackbar.StatusChangeFailed", result.LocalizedErrorMessage(L) ?? string.Empty]);
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task AddCommentAsync()
+    {
+        _newCommentInvalid = string.IsNullOrWhiteSpace(_newComment);
+        if (_newCommentInvalid)
+        {
+            Toast.Warning(L["Snackbar.CommentEmpty"]);
+            if (_newCommentField is not null)
+            {
+                await _newCommentField.FocusAsync();
+            }
+
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            var result = await Api.AddOrderCommentAsync(Id, _newComment, authorUserId: 1);
+            if (result.IsSuccess)
+            {
+                // Cleared through the control, not by assigning the bound field: a value pushed in from
+                // here re-runs the control's Required check on a field the user already left, so the
+                // emptied entry would come back showing its error. ResetAsync clears both together.
+                if (_newCommentField is not null)
+                {
+                    await _newCommentField.ResetAsync();
+                }
+
+                await LoadAsync();
+            }
+            else
+            {
+                Toast.Error(L["Snackbar.AddCommentFailed", result.LocalizedErrorMessage(L) ?? string.Empty]);
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private void BeginEdit(OrderCommentDTO comment)
+    {
+        _editingCommentId = comment.Id;
+        _editCommentBody = comment.Body;
+        _editCommentInvalid = false;
+        // The editor does not exist yet; OnAfterRenderAsync focuses it once this render creates it.
+        _focusEditor = true;
+    }
+
+    private void CancelEdit()
+    {
+        // Leaving the editor destroys the control focus was on, so focus is handed back to the button
+        // that opened it rather than being dropped onto the document body.
+        _restoreFocusTo = _editingCommentId;
+        _editingCommentId = null;
+        _editCommentBody = string.Empty;
+        _editCommentInvalid = false;
+    }
+
+    private async Task SaveCommentAsync(OrderCommentId commentId)
+    {
+        // The precondition is the OWNING order's version: concurrency is stamped on the aggregate
+        // root, which is what the order read returned.
+        var order = _order;
+        if (order is null)
+        {
+            return;
+        }
+
+        _editCommentInvalid = string.IsNullOrWhiteSpace(_editCommentBody);
+        if (_editCommentInvalid)
+        {
+            Toast.Warning(L["Snackbar.CommentEmpty"]);
+            if (_editCommentField is not null)
+            {
+                await _editCommentField.FocusAsync();
+            }
+
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            var result = await Api.EditOrderCommentAsync(Id, commentId, _editCommentBody, order.RowVersion);
+            if (result.IsSuccess)
+            {
+                _restoreFocusTo = commentId;
+                _editingCommentId = null;
+                await LoadAsync();
+            }
+            else
+            {
+                Toast.Error(L["Snackbar.EditFailed", result.LocalizedErrorMessage(L) ?? string.Empty]);
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task RemoveCommentAsync(OrderCommentId commentId)
+    {
+        _busy = true;
+        try
+        {
+            var result = await Api.RemoveOrderCommentAsync(Id, commentId);
+            if (result.IsSuccess)
+            {
+                await LoadAsync();
+            }
+            else
+            {
+                Toast.Error(L["Snackbar.RemoveFailed", result.LocalizedErrorMessage(L) ?? string.Empty]);
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        var confirmed = await Dialog.ConfirmAsync(
+            L["Dialog.Delete.Heading"],
+            L["Dialog.Delete.Message", Id],
+            L["Dialog.Delete.Confirm"],
+            L["Dialog.Cancel"]);
+        if (!confirmed)
+        {
+            return;
+        }
+
+        _busy = true;
+        var result = await Api.DeleteOrderAsync(Id);
+        if (result.IsSuccess)
+        {
+            Toast.Success(L["Snackbar.Deleted"]);
+            // Deliberately leaves _busy set: the page is navigating away, so re-enabling the buttons
+            // would only flicker them back on for the frame before the route changes.
+            Nav.NavigateTo("/orders");
+        }
+        else
+        {
+            Toast.Error(L["Snackbar.DeleteFailed", result.LocalizedErrorMessage(L) ?? string.Empty]);
+            _busy = false;
+        }
+    }
+
+    // First invalid control wins, in visual order, which is what a sighted user would reach first too.
+    private async Task FocusFirstInvalidAsync()
+    {
+        if (_titleInvalid && _titleField is not null)
+        {
+            await _titleField.FocusAsync();
+            return;
+        }
+
+        if (_descriptionInvalid && _descriptionField is not null)
+        {
+            await _descriptionField.FocusAsync();
+        }
+    }
+
+    private void GoBack() => Nav.NavigateTo("/orders");
+}

@@ -1,0 +1,5 @@
+{
+  "appHost": {
+    "path": "Source/Hosting/Contoso.Support.AppHost/Contoso.Support.AppHost.csproj"
+  }
+}

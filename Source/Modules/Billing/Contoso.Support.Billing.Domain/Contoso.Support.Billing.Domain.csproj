@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <InternalsVisibleTo Include="Contoso.Support.Billing.Application" />
+    <InternalsVisibleTo Include="Contoso.Support.Billing.Domain.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="MMCA.Common.Domain" />
+    <ProjectReference Include="..\Contoso.Support.Billing.Shared\Contoso.Support.Billing.Shared.csproj" />
+  </ItemGroup>
+</Project>

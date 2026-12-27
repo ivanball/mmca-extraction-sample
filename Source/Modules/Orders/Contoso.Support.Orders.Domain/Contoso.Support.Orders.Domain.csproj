@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <InternalsVisibleTo Include="Contoso.Support.Orders.Application" />
+    <InternalsVisibleTo Include="Contoso.Support.Orders.Domain.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="MMCA.Common.Domain" />
+    <ProjectReference Include="..\Contoso.Support.Orders.Shared\Contoso.Support.Orders.Shared.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,57 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Build.targets" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+    <File Path="nuget.config" />
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/Source/Modules/Orders/">
+    <Project Path="Source/Modules/Orders/Contoso.Support.Orders.Shared/Contoso.Support.Orders.Shared.csproj" />
+    <Project Path="Source/Modules/Orders/Contoso.Support.Orders.Domain/Contoso.Support.Orders.Domain.csproj" />
+    <Project Path="Source/Modules/Orders/Contoso.Support.Orders.Application/Contoso.Support.Orders.Application.csproj" />
+    <Project Path="Source/Modules/Orders/Contoso.Support.Orders.Infrastructure/Contoso.Support.Orders.Infrastructure.csproj" />
+    <Project Path="Source/Modules/Orders/Contoso.Support.Orders.API/Contoso.Support.Orders.API.csproj" />
+  </Folder>
+  <Folder Name="/Source/Modules/" />
+  <Folder Name="/Source/Modules/Billing/">
+    <Project Path="Source/Modules/Billing/Contoso.Support.Billing.API/Contoso.Support.Billing.API.csproj" />
+    <Project Path="Source/Modules/Billing/Contoso.Support.Billing.Application/Contoso.Support.Billing.Application.csproj" />
+    <Project Path="Source/Modules/Billing/Contoso.Support.Billing.Domain/Contoso.Support.Billing.Domain.csproj" />
+    <Project Path="Source/Modules/Billing/Contoso.Support.Billing.Infrastructure/Contoso.Support.Billing.Infrastructure.csproj" />
+    <Project Path="Source/Modules/Billing/Contoso.Support.Billing.Shared/Contoso.Support.Billing.Shared.csproj" />
+  </Folder>
+  <Folder Name="/Source/Modules/Identity/">
+    <Project Path="Source/Modules/Identity/Contoso.Support.Identity.Shared/Contoso.Support.Identity.Shared.csproj" />
+    <Project Path="Source/Modules/Identity/Contoso.Support.Identity.Domain/Contoso.Support.Identity.Domain.csproj" />
+    <Project Path="Source/Modules/Identity/Contoso.Support.Identity.Application/Contoso.Support.Identity.Application.csproj" />
+    <Project Path="Source/Modules/Identity/Contoso.Support.Identity.Infrastructure/Contoso.Support.Identity.Infrastructure.csproj" />
+    <Project Path="Source/Modules/Identity/Contoso.Support.Identity.API/Contoso.Support.Identity.API.csproj" />
+  </Folder>
+  <Folder Name="/Source/Hosts/">
+    <Project Path="Source/Hosts/Contoso.Support.Web/Contoso.Support.Web.csproj" />
+    <Project Path="Source/Hosts/UI/Contoso.Support.UI.Web/Contoso.Support.UI.Web.csproj" />
+  </Folder>
+  <Folder Name="/Source/" />
+  <Folder Name="/Source/Hosting/">
+    <Project Path="Source/Hosting/Contoso.Support.AppHost/Contoso.Support.AppHost.csproj" />
+    <Project Path="Source/Hosting/Contoso.Support.Migrations.SqlServer.Orders/Contoso.Support.Migrations.SqlServer.Orders.csproj" />
+    <Project Path="Source/Hosting/Contoso.Support.Migrations.SqlServer.Billing/Contoso.Support.Migrations.SqlServer.Billing.csproj" />
+    <Project Path="Source/Hosting/Contoso.Support.Migrations.SqlServer.Identity/Contoso.Support.Migrations.SqlServer.Identity.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/Modules/Orders/Contoso.Support.Orders.Domain.Tests/Contoso.Support.Orders.Domain.Tests.csproj" />
+    <Project Path="Tests/Modules/Orders/Contoso.Support.Orders.Application.Tests/Contoso.Support.Orders.Application.Tests.csproj" />
+    <Project Path="Tests/Modules/Identity/Contoso.Support.Identity.Domain.Tests/Contoso.Support.Identity.Domain.Tests.csproj" />
+    <Project Path="Tests/Modules/Identity/Contoso.Support.Identity.Application.Tests/Contoso.Support.Identity.Application.Tests.csproj" />
+    <Project Path="Tests/Architecture/Contoso.Support.Architecture.Tests/Contoso.Support.Architecture.Tests.csproj" />
+    <Project Path="Tests/Hosts/UI/Contoso.Support.UI.Web.Tests/Contoso.Support.UI.Web.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Tests/Modules/" />
+  <Folder Name="/Tests/Modules/Billing/">
+    <Project Path="Tests/Modules/Billing/Contoso.Support.Billing.Application.Tests/Contoso.Support.Billing.Application.Tests.csproj" />
+    <Project Path="Tests/Modules/Billing/Contoso.Support.Billing.Domain.Tests/Contoso.Support.Billing.Domain.Tests.csproj" />
+  </Folder>
+</Solution>
