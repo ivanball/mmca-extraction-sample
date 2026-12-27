@@ -15,9 +15,9 @@ using Contoso.Support.Orders.Shared.Orders.IntegrationEvents;
 var builder = WebApplication.CreateBuilder(args);
 
 // Azure wiring (MMCA.Common.Azure). Each of the three calls does nothing until its own setting is
-// present, so a local run is unchanged; a deployment to Azure sets them (the SQL Server scaffold's
-// infra/main.bicep sets the last two). The package also carries the SqlClient Entra provider that a
-// connection string with Authentication=Active Directory Managed Identity needs, with no call at all.
+// present, so a local run is unchanged; a deployment to Azure sets them. The package also carries the
+// SqlClient Entra provider that a connection string with Authentication=Active Directory Managed
+// Identity needs, with no call at all.
 //   AddAzureKeyVaultConfiguration  KeyVault:Uri layers the vault over configuration. First, so every
 //       registration below reads the merged result.
 //   AddAzureMonitorExporter        APPLICATIONINSIGHTS_CONNECTION_STRING exports telemetry. After

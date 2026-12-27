@@ -3,11 +3,25 @@
 Guidance for every coding agent working in this solution (Claude Code imports this file from
 `CLAUDE.md`; Copilot, Codex and Cursor read it directly). The solution was scaffolded with
 `dotnet new mmca-app` on the MMCA.Common framework: .NET 10, DDD, Clean Architecture, CQRS, a
-modular monolith whose modules can later be extracted into services without a rewrite.
+modular monolith whose Orders and Identity modules were extracted into services.
 
 Below, `<App>` is this solution's root namespace (the `.slnx` file's base name), `<Module>` a module
 folder under `Source/Modules/`, and `<Aggregate>` its aggregate root. Discover them from the tree;
 never guess them.
+
+## This solution is split
+
+Orders and Identity each run as a service (`Source/Services`), Billing runs in `Source/Hosts/Contoso.Support.Web`,
+and `Source/Hosts/Contoso.Support.Gateway` routes to all three. `README.md` tells how it got here.
+
+- **Do not edit `Source/Modules/Orders`.** The repository exists to show that this folder is the same as at the
+  tag `1-monolith`; `build/check-module-unchanged.ps1` fails on any difference, and CI runs it.
+- **Over the broker a host receives only the events it names.** A new integration event handler needs a
+  `RegisterIntegrationEventConsumer<TEvent>()` line in the `Program.cs` of the host that runs it.
+- **A new endpoint needs a route** in the gateway's `appsettings.json`. `RouteTableTests` checks the routes.
+- Where the text below says "the API host", it means the host that runs the module.
+- `dotnet test --solution Contoso.Support.Integration.slnx` runs the split application end to end. It needs
+  Docker.
 
 ## Build and test
 

@@ -6,10 +6,33 @@ on:
   push:
     branches: [main]
 
-# Builds in package mode against the pinned MMCA.Common.* release from nuget.org: no token, no extra
-# feed, no sibling checkout. The domain, application, and architecture-fitness tests need no
-# database and run headless here; the Aspire round-trip needs a real SQL Server and is not run.
+# Everything comes from nuget.org: no token and no extra feed. Nothing here writes to the repository.
+permissions:
+  contents: read
+
+# A newer push to a pull request replaces the run still going. A push to main keeps its own run.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  # The claim of this repository, checked on every change: the module's files are the ones it had
+  # inside the monolith.
+  module-unchanged:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          # The whole history and every tag: the script compares with the tag 1-monolith.
+          fetch-depth: 0
+
+      - name: The Orders module did not change
+        shell: pwsh
+        run: ./build/check-module-unchanged.ps1
+
+  # Unit and architecture tests. They need no database and no Docker.
   build-and-test:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -28,5 +51,29 @@ jobs:
       - name: Build
         run: dotnet build Contoso.Support.slnx -c Release --no-restore
 
+      # The floor catches a test project that drops out of the solution. There are 571 tests.
       - name: Test
-        run: dotnet test --solution Contoso.Support.slnx -c Release --no-build --minimum-expected-tests 1
+        run: dotnet test --solution Contoso.Support.slnx -c Release --no-build --minimum-expected-tests 550
+
+  # The split application for real: SQL Server and RabbitMQ in containers, four processes, and requests
+  # through the gateway. The tests start and remove the containers themselves.
+  end-to-end:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        run: dotnet restore Contoso.Support.Integration.slnx
+
+      - name: Build
+        run: dotnet build Contoso.Support.Integration.slnx -c Release --no-restore
+
+      - name: Test
+        run: dotnet test --solution Contoso.Support.Integration.slnx -c Release --no-build --minimum-expected-tests 16
