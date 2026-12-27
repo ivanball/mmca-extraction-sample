@@ -20,11 +20,12 @@ public sealed class SignInHostSettingsTests
     [
         ApiHostDirectory,
         Path.Combine(RepoRoot, "Source", "Hosts", "UI", "Contoso.Support.UI.Web"),
+        Path.Combine(RepoRoot, "Source", "Hosts", "Contoso.Support.Gateway"),
         Path.Combine(RepoRoot, "Source", "Services", "Contoso.Support.Identity.Service"),
         Path.Combine(RepoRoot, "Source", "Services", "Contoso.Support.Orders.Service"),
     ];
 
-    private static readonly string[] SecretKeys = ["Jwt:SecretForKey", "Jwt:RsaPrivateKeyPem", "FirstAdministrator:Password"];
+    private static readonly string[] SecretKeys = ["Jwt:SecretForKey", "Jwt:RsaPrivateKeyPem", "FirstAdministrator:Password", "GatewayRateLimiting:TrustedCallerSecret"];
 
     [Fact]
     public void ApiHost_NamesTheTokenIssuerAndAudience()
@@ -59,6 +60,7 @@ public sealed class SignInHostSettingsTests
 
         files.Should().Contain("Source/Hosts/Contoso.Support.Web/appsettings.json");
         files.Should().Contain("Source/Hosts/UI/Contoso.Support.UI.Web/appsettings.json");
+        files.Should().Contain("Source/Hosts/Contoso.Support.Gateway/appsettings.json");
         files.Should().Contain("Source/Services/Contoso.Support.Identity.Service/appsettings.json");
         files.Should().Contain("Source/Services/Contoso.Support.Orders.Service/appsettings.json");
     }

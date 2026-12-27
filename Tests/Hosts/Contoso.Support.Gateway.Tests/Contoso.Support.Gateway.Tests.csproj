@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="AwesomeAssertions" />
+    <PackageReference Include="coverlet.collector">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Source\Hosts\Contoso.Support.Gateway\Contoso.Support.Gateway.csproj" />
+    <!-- The controllers the route table must cover. -->
+    <ProjectReference Include="..\..\..\Source\Modules\Billing\Contoso.Support.Billing.API\Contoso.Support.Billing.API.csproj" />
+    <ProjectReference Include="..\..\..\Source\Modules\Identity\Contoso.Support.Identity.API\Contoso.Support.Identity.API.csproj" />
+    <ProjectReference Include="..\..\..\Source\Modules\Orders\Contoso.Support.Orders.API\Contoso.Support.Orders.API.csproj" />
+  </ItemGroup>
+</Project>

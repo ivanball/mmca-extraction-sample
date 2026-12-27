@@ -35,6 +35,7 @@
     <Project Path="Source/Services/Contoso.Support.Orders.Service/Contoso.Support.Orders.Service.csproj" />
   </Folder>
   <Folder Name="/Source/Hosts/">
+    <Project Path="Source/Hosts/Contoso.Support.Gateway/Contoso.Support.Gateway.csproj" />
     <Project Path="Source/Hosts/Contoso.Support.Web/Contoso.Support.Web.csproj" />
     <Project Path="Source/Hosts/UI/Contoso.Support.UI.Web/Contoso.Support.UI.Web.csproj" />
   </Folder>
@@ -51,6 +52,7 @@
     <Project Path="Tests/Modules/Identity/Contoso.Support.Identity.Domain.Tests/Contoso.Support.Identity.Domain.Tests.csproj" />
     <Project Path="Tests/Modules/Identity/Contoso.Support.Identity.Application.Tests/Contoso.Support.Identity.Application.Tests.csproj" />
     <Project Path="Tests/Architecture/Contoso.Support.Architecture.Tests/Contoso.Support.Architecture.Tests.csproj" />
+    <Project Path="Tests/Hosts/Contoso.Support.Gateway.Tests/Contoso.Support.Gateway.Tests.csproj" />
     <Project Path="Tests/Hosts/UI/Contoso.Support.UI.Web.Tests/Contoso.Support.UI.Web.Tests.csproj" />
   </Folder>
   <Folder Name="/Tests/Modules/" />

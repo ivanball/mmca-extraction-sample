@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <PackageReference Include="MMCA.Common.Aspire" />
+    <PackageReference Include="MMCA.Common.Azure.Startup" />
+    <PackageReference Include="MMCA.Common.Gateway" />
+    <PackageReference Include="Yarp.ReverseProxy" />
+    <PackageReference Include="Microsoft.Extensions.ServiceDiscovery.Yarp" />
+  </ItemGroup>
+</Project>
