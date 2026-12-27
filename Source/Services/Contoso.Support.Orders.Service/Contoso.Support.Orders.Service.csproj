@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <PackageReference Include="MMCA.Common.Aspire" />
+    <PackageReference Include="MMCA.Common.Azure" />
+    <PackageReference Include="MMCA.Common.ServiceHost" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Hosting\Contoso.Support.Migrations.SqlServer.Orders\Contoso.Support.Migrations.SqlServer.Orders.csproj" />
+    <ProjectReference Include="..\..\Modules\Orders\Contoso.Support.Orders.API\Contoso.Support.Orders.API.csproj" />
+    <!-- The role-to-permission grants only: contracts, no Identity code. -->
+    <ProjectReference Include="..\..\Modules\Identity\Contoso.Support.Identity.Shared\Contoso.Support.Identity.Shared.csproj" />
+  </ItemGroup>
+</Project>

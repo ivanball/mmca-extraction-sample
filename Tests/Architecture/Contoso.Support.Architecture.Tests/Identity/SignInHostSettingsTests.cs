@@ -3,9 +3,9 @@ using Microsoft.Extensions.Configuration;
 namespace Contoso.Support.Architecture.Tests.Identity;
 
 /// <summary>
-/// The sign-in settings of the two hosts, read from their own folders under <c>Source/Hosts</c>:
+/// The sign-in settings of the hosts, read from their own folders under <c>Source</c>:
 /// the API host's <c>appsettings.json</c> names the token issuer and audience and switches the
-/// Identity module on, and NO settings file under either host (every <c>appsettings*.json</c> and the
+/// Identity module on, and NO settings file under any host (every <c>appsettings*.json</c> and the
 /// launch profiles) holds a value for the token signing key, the RSA private key or the first
 /// administrator's password. Those come from user secrets, the AppHost's generated parameters or the
 /// deployment's secret store.
@@ -20,6 +20,8 @@ public sealed class SignInHostSettingsTests
     [
         ApiHostDirectory,
         Path.Combine(RepoRoot, "Source", "Hosts", "UI", "Contoso.Support.UI.Web"),
+        Path.Combine(RepoRoot, "Source", "Services", "Contoso.Support.Identity.Service"),
+        Path.Combine(RepoRoot, "Source", "Services", "Contoso.Support.Orders.Service"),
     ];
 
     private static readonly string[] SecretKeys = ["Jwt:SecretForKey", "Jwt:RsaPrivateKeyPem", "FirstAdministrator:Password"];
@@ -50,13 +52,15 @@ public sealed class SignInHostSettingsTests
     }
 
     [Fact]
-    public void ScannedSettingsFiles_IncludeBothHostsBaseFiles()
+    public void ScannedSettingsFiles_IncludeEveryHostsBaseFile()
     {
         // Guard the guard: with no file read, the secret check below would pass without looking.
         var files = SettingsFiles().Select(path => Path.GetRelativePath(RepoRoot, path).Replace('\\', '/')).ToList();
 
         files.Should().Contain("Source/Hosts/Contoso.Support.Web/appsettings.json");
         files.Should().Contain("Source/Hosts/UI/Contoso.Support.UI.Web/appsettings.json");
+        files.Should().Contain("Source/Services/Contoso.Support.Identity.Service/appsettings.json");
+        files.Should().Contain("Source/Services/Contoso.Support.Orders.Service/appsettings.json");
     }
 
     [Fact]

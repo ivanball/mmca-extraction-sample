@@ -30,6 +30,10 @@
     <Project Path="Source/Modules/Identity/Contoso.Support.Identity.Infrastructure/Contoso.Support.Identity.Infrastructure.csproj" />
     <Project Path="Source/Modules/Identity/Contoso.Support.Identity.API/Contoso.Support.Identity.API.csproj" />
   </Folder>
+  <Folder Name="/Source/Services/">
+    <Project Path="Source/Services/Contoso.Support.Identity.Service/Contoso.Support.Identity.Service.csproj" />
+    <Project Path="Source/Services/Contoso.Support.Orders.Service/Contoso.Support.Orders.Service.csproj" />
+  </Folder>
   <Folder Name="/Source/Hosts/">
     <Project Path="Source/Hosts/Contoso.Support.Web/Contoso.Support.Web.csproj" />
     <Project Path="Source/Hosts/UI/Contoso.Support.UI.Web/Contoso.Support.UI.Web.csproj" />
