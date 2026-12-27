@@ -5,8 +5,8 @@ namespace Contoso.Support.Architecture.Tests.Hosting;
 
 /// <summary>
 /// Pins origin signing (MMCA.Common 1.343.0) in the AppHost, read from its source text so no
-/// orchestrator starts: the web host drains outbox and internal-command rows whose restored user and
-/// tenant are only trustworthy when signed, so a local run hands it a key, the id of that key and the
+/// orchestrator starts: the hosts exchange messages whose restored user and tenant are only trustworthy
+/// when signed, so a local run hands all three the same key, the id of that key and the
 /// Enforce mode, and the key comes from a generated, persisted secret parameter rather than a literal.
 /// </summary>
 /// <remarks>
@@ -56,6 +56,20 @@ public sealed partial class AppHostOriginSigningTests
             "a local run exercises the mode a deployment ships, so a mismatched key fails here first");
     }
 
+    [Fact]
+    public void AppHost_GivesTheKey_ToEveryHostOnTheBroker()
+    {
+        var source = AppHostSource();
+        var signing = SigningHosts.Match(source).Groups["hosts"].Value.Split(',', StringSplitOptions.TrimEntries);
+
+        signing.Should().BeEquivalentTo(
+            ["identity", "orders", "web"],
+            "a host that enforces signatures refuses the messages of a host without the key");
+        BrokerCall.Count(source).Should().Be(
+            signing.Length,
+            "every host on the broker signs");
+    }
+
     private static string AppHostSource()
     {
         var hosting = Path.Combine(ArchitectureMapBase.FindRepoRoot("Contoso.Support.slnx"), "Source", "Hosting");
@@ -71,4 +85,10 @@ public sealed partial class AppHostOriginSigningTests
 
     [GeneratedRegex(@"""MessageBus__OriginSigning__Keys__(?<id>[A-Za-z0-9_-]+)"",\s*(?<value>[^)]+)\)", RegexOptions.None, matchTimeoutMilliseconds: 1000)]
     private static partial Regex KeyEnvironmentLine { get; }
+
+    [GeneratedRegex(@"foreach \(var host in new\[\] \{(?<hosts>[^}]+)\}\)\s*\{[^}]*MessageBus__OriginSigning__Keys__", RegexOptions.None, matchTimeoutMilliseconds: 1000)]
+    private static partial Regex SigningHosts { get; }
+
+    [GeneratedRegex(@"\.WithBroker\(", RegexOptions.None, matchTimeoutMilliseconds: 1000)]
+    private static partial Regex BrokerCall { get; }
 }

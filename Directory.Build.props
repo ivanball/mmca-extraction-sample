@@ -6,6 +6,12 @@
   <Import Project="local.props" Condition="Exists('local.props')" />
 
   <PropertyGroup>
+    <!-- A project built through a solution that does not list it is built in that solution's configuration.
+         By default it falls back to Debug, and Contoso.Support.Integration.slnx lists only the tests: its
+         Release build left the hosts the tests start in bin/Debug. -->
+    <ShouldUnsetParentConfigurationAndPlatform>false</ShouldUnsetParentConfigurationAndPlatform>
+  </PropertyGroup>
+  <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>

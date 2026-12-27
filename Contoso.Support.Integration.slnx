@@ -1,9 +1,7 @@
 <Solution>
-  <!-- The integration tier, kept out of Contoso.Support.slnx so the default solution test run needs no
-       database. A solution filter cannot name a project its solution does not list, so the tier is a
-       solution of its own: build it with the main solution, run it where a SQL Server is reachable.
-       Its project reference pulls the API host and everything the host references. -->
+  <!-- The end-to-end tier, kept out of Contoso.Support.slnx so the default solution test run needs no
+       Docker. It starts its own SQL Server and RabbitMQ containers and every host as a process. -->
   <Folder Name="/Tests/">
-    <Project Path="Tests/Integration/Contoso.Support.Integration.Tests/Contoso.Support.Integration.Tests.csproj" />
+    <Project Path="Tests/Extraction/Contoso.Support.Extraction.Tests/Contoso.Support.Extraction.Tests.csproj" />
   </Folder>
 </Solution>

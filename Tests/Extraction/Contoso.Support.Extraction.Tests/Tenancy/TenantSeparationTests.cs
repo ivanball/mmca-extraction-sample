@@ -4,15 +4,15 @@ using System.Net.Http.Json;
 using MMCA.Common.Shared.Abstractions;
 using MMCA.Common.Shared.Http;
 using MMCA.Common.Testing.Fixtures;
-using Contoso.Support.Integration.Tests.Infrastructure;
+using Contoso.Support.Extraction.Tests.Infrastructure;
 using Contoso.Support.Orders.Shared.Orders;
 
-namespace Contoso.Support.Integration.Tests.Tenancy;
+namespace Contoso.Support.Extraction.Tests.Tenancy;
 
 /// <summary>
-/// Tenant separation proved by behaviour, end to end: real HTTP requests into the real API host, real
+/// Tenant separation proved by behaviour, end to end: real HTTP requests through the gateway, real
 /// SQL Server underneath, and both tenants in ONE database (see
-/// <see cref="SupportIntegrationTestFixture"/>), so nothing but the framework's tenant filter and save
+/// <see cref="SplitAppFixture"/>), so nothing but the framework's tenant filter and save
 /// interceptor stands between their rows. Each tenant creates a row; each lists only its own; reading,
 /// updating or deleting the other tenant's row answers not found; and the owner reads its row back
 /// unchanged. With the tenant filter switched off, the listing alone already fails.
@@ -21,13 +21,14 @@ namespace Contoso.Support.Integration.Tests.Tenancy;
 /// bearer token: the host resolves the tenant from the token's tenant claim.
 /// </para>
 /// </summary>
-/// <param name="fixture">The booted host and its throwaway database, shared by the class.</param>
-public sealed class TenantSeparationTests(SupportIntegrationTestFixture fixture)
-    : IntegrationTestBase<SupportIntegrationTestFixture>(fixture), IClassFixture<SupportIntegrationTestFixture>
+/// <param name="fixture">The running application, shared by every class.</param>
+[Collection(SplitAppCollection.Name)]
+public sealed class TenantSeparationTests(SplitAppFixture fixture)
+    : IntegrationTestBase<SplitAppFixture>(fixture)
 {
-    private const string FirstTenant = SupportIntegrationTestFixture.FirstTenant;
+    private const string FirstTenant = SplitAppFixture.FirstTenant;
 
-    private const string SecondTenant = SupportIntegrationTestFixture.SecondTenant;
+    private const string SecondTenant = SplitAppFixture.SecondTenant;
 
     [Fact]
     public async Task TwoTenants_NeverSeeChangeOrRemove_EachOthersRows()

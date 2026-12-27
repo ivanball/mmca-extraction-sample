@@ -5,11 +5,10 @@ using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using MMCA.Common.Application.Modules;
 using MMCA.Common.Shared.Auth.Requests;
 using MMCA.Common.Shared.Auth.Responses;
 
-namespace Contoso.Support.Integration.Tests.Infrastructure;
+namespace Contoso.Support.Extraction.Tests.Infrastructure;
 
 /// <summary>
 /// The one way every integration test makes a caller of the API: a visitor of a tenant (no token,
@@ -18,8 +17,8 @@ namespace Contoso.Support.Integration.Tests.Infrastructure;
 /// settings. A signed-in caller sends only its bearer token: the tenant comes from the token's tenant
 /// claim, which is how the host resolves it for a signed call.
 /// </summary>
-/// <param name="fixture">The booted host and its throwaway databases.</param>
-internal sealed class ApiCallers(SupportIntegrationTestFixture fixture) : IDisposable
+/// <param name="fixture">The running application.</param>
+internal sealed class ApiCallers(SplitAppFixture fixture) : IDisposable
 {
     /// <summary>The header an anonymous caller names its tenant in (Tenancy:HeaderName).</summary>
     public const string TenantHeader = "X-Tenant-Id";
@@ -84,28 +83,15 @@ internal sealed class ApiCallers(SupportIntegrationTestFixture fixture) : IDispo
     }
 
     /// <summary>
-    /// The administrator the host seeds from the <c>FirstAdministrator</c> settings, signed in. Every
-    /// test starts from an emptied database, so this first runs the Identity module's seeder again,
-    /// the same way the host runs it at start-up.
+    /// The administrator the host seeds from the <c>FirstAdministrator</c> settings, signed in. The
+    /// service creates it at start-up, and no test removes accounts.
     /// </summary>
     /// <returns>The signed-in administrator.</returns>
-    public async Task<ApiCaller> SeededAdministratorAsync()
-    {
-        var seeders = AppDomain.CurrentDomain.GetAssemblies()
-            .Where(assembly => assembly.GetName().Name?.StartsWith("Contoso.Support.Identity", StringComparison.Ordinal) == true)
-            .SelectMany(assembly => assembly.GetTypes())
-            .Where(type => type is { IsClass: true, IsAbstract: false } && typeof(IModuleSeeder).IsAssignableFrom(type))
-            .Select(type => (IModuleSeeder)Activator.CreateInstance(type)!)
-            .Where(seeder => seeder.ModuleName == "Identity")
-            .ToList();
-        seeders.Should().ContainSingle("the Identity module seeds the first administrator at start-up");
-        await seeders[0].SeedAsync(fixture.Services, TestContext.Current.CancellationToken);
-
-        return await SignedInAsync(
-            SupportIntegrationTestFixture.AdministratorTenant,
+    public Task<ApiCaller> SeededAdministratorAsync() =>
+        SignedInAsync(
+            SplitAppFixture.AdministratorTenant,
             fixture.AdministratorEmail,
             fixture.AdministratorPassword);
-    }
 
     public void Dispose()
     {

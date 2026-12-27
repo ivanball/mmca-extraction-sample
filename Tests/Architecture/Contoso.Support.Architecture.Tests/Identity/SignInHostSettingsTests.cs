@@ -4,7 +4,7 @@ namespace Contoso.Support.Architecture.Tests.Identity;
 
 /// <summary>
 /// The sign-in settings of the hosts, read from their own folders under <c>Source</c>:
-/// the API host's <c>appsettings.json</c> names the token issuer and audience and switches the
+/// the Identity service's <c>appsettings.json</c> names the token issuer and audience and switches the
 /// Identity module on, and NO settings file under any host (every <c>appsettings*.json</c> and the
 /// launch profiles) holds a value for the token signing key, the RSA private key or the first
 /// administrator's password. Those come from user secrets, the AppHost's generated parameters or the
@@ -14,38 +14,38 @@ public sealed class SignInHostSettingsTests
 {
     private static readonly string RepoRoot = ArchitectureMapBase.FindRepoRoot("Contoso.Support.slnx");
 
-    private static readonly string ApiHostDirectory = Path.Combine(RepoRoot, "Source", "Hosts", "Contoso.Support.Web");
+    private static readonly string IdentityHostDirectory = Path.Combine(RepoRoot, "Source", "Services", "Contoso.Support.Identity.Service");
 
     private static readonly string[] HostDirectories =
     [
-        ApiHostDirectory,
+        IdentityHostDirectory,
+        Path.Combine(RepoRoot, "Source", "Hosts", "Contoso.Support.Web"),
         Path.Combine(RepoRoot, "Source", "Hosts", "UI", "Contoso.Support.UI.Web"),
         Path.Combine(RepoRoot, "Source", "Hosts", "Contoso.Support.Gateway"),
-        Path.Combine(RepoRoot, "Source", "Services", "Contoso.Support.Identity.Service"),
         Path.Combine(RepoRoot, "Source", "Services", "Contoso.Support.Orders.Service"),
     ];
 
     private static readonly string[] SecretKeys = ["Jwt:SecretForKey", "Jwt:RsaPrivateKeyPem", "FirstAdministrator:Password", "GatewayRateLimiting:TrustedCallerSecret"];
 
     [Fact]
-    public void ApiHost_NamesTheTokenIssuerAndAudience()
+    public void IdentityHost_NamesTheTokenIssuerAndAudience()
     {
-        var settings = ApiHostBaseSettings();
+        var settings = IdentityHostBaseSettings();
 
         settings["Jwt:Issuer"].Should().NotBeNullOrWhiteSpace("the tokens this host issues name it as their issuer");
         settings["Jwt:Audience"].Should().NotBeNullOrWhiteSpace("the tokens this host issues name the audience it accepts");
     }
 
     [Fact]
-    public void ApiHost_SwitchesTheIdentityModuleOn() =>
-        ApiHostBaseSettings().GetValue<bool>("Modules:Identity:Enabled").Should().BeTrue();
+    public void IdentityHost_SwitchesTheIdentityModuleOn() =>
+        IdentityHostBaseSettings().GetValue<bool>("Modules:Identity:Enabled").Should().BeTrue();
 
     [Fact]
-    public void ApiHost_MigratesTheIdentityDataSource_FromItsOwnMigrationsProject()
+    public void IdentityHost_MigratesTheIdentityDataSource_FromItsOwnMigrationsProject()
     {
         const string project = "Contoso.Support.Migrations.SqlServer.Identity";
 
-        ApiHostBaseSettings()["DataSources:Identity:SQLServerMigrationsAssembly"].Should().Be(
+        IdentityHostBaseSettings()["DataSources:Identity:SQLServerMigrationsAssembly"].Should().Be(
             project,
             "the Identity data source has its own migrations; without the setting the resolver falls back to the other module's assembly");
         File.Exists(Path.Combine(RepoRoot, "Source", "Hosting", project, project + ".csproj"))
@@ -100,10 +100,10 @@ public sealed class SignInHostSettingsTests
         offenders.Should().BeEmpty("a launch profile is committed too: {0}", string.Join("; ", offenders));
     }
 
-    private static IConfiguration ApiHostBaseSettings()
+    private static IConfiguration IdentityHostBaseSettings()
     {
-        var file = Path.Combine(ApiHostDirectory, "appsettings.json");
-        File.Exists(file).Should().BeTrue($"the API host's settings are read from {ApiHostDirectory}");
+        var file = Path.Combine(IdentityHostDirectory, "appsettings.json");
+        File.Exists(file).Should().BeTrue($"the Identity service's settings are read from {IdentityHostDirectory}");
         return new ConfigurationBuilder().AddJsonFile(file, optional: false, reloadOnChange: false).Build();
     }
 

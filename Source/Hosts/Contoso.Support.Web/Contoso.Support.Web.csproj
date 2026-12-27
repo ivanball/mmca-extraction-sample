@@ -9,10 +9,6 @@
     <PackageReference Include="MMCA.Common.Azure" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\Hosting\Contoso.Support.Migrations.SqlServer.Orders\Contoso.Support.Migrations.SqlServer.Orders.csproj" />
-    <ProjectReference Include="..\..\Modules\Orders\Contoso.Support.Orders.API\Contoso.Support.Orders.API.csproj" />
-    <ProjectReference Include="..\..\Hosting\Contoso.Support.Migrations.SqlServer.Identity\Contoso.Support.Migrations.SqlServer.Identity.csproj" />
-    <ProjectReference Include="..\..\Modules\Identity\Contoso.Support.Identity.API\Contoso.Support.Identity.API.csproj" />
     <ProjectReference Include="..\..\Hosting\Contoso.Support.Migrations.SqlServer.Billing\Contoso.Support.Migrations.SqlServer.Billing.csproj" />
     <ProjectReference Include="..\..\Modules\Billing\Contoso.Support.Billing.API\Contoso.Support.Billing.API.csproj" />
   </ItemGroup>

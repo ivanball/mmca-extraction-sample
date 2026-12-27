@@ -4,21 +4,23 @@ using System.Net.Http.Json;
 using MMCA.Common.Shared.Abstractions;
 using MMCA.Common.Shared.Http;
 using MMCA.Common.Testing.Fixtures;
-using Contoso.Support.Integration.Tests.Infrastructure;
+using Contoso.Support.Extraction.Tests.Infrastructure;
 using Contoso.Support.Orders.Shared.Orders;
 
-namespace Contoso.Support.Integration.Tests.Orders;
+namespace Contoso.Support.Extraction.Tests.Orders;
 
 /// <summary>
-/// One row of the first module, end to end against the real API host and real SQL Server: created,
+/// One row of the first module, end to end through the gateway, against the running services and real
+/// SQL Server: created,
 /// found in the list, read back, updated under its current version, refused under a version it has
 /// since moved past, and deleted, after which the list no longer holds it. Every shape of the
 /// integration tier ships this class with the same story; only how a request is sent differs, and that
 /// lives in the helpers at the end of the class.
 /// </summary>
-/// <param name="fixture">The booted host and its throwaway database, shared by the class.</param>
-public sealed class OrderRoundTripTests(SupportIntegrationTestFixture fixture)
-    : IntegrationTestBase<SupportIntegrationTestFixture>(fixture), IClassFixture<SupportIntegrationTestFixture>
+/// <param name="fixture">The running application, shared by every class.</param>
+[Collection(SplitAppCollection.Name)]
+public sealed class OrderRoundTripTests(SplitAppFixture fixture)
+    : IntegrationTestBase<SplitAppFixture>(fixture)
 {
     private const string AsCreated = "Round trip, as created";
 
@@ -132,7 +134,7 @@ public sealed class OrderRoundTripTests(SupportIntegrationTestFixture fixture)
         if (_member is null)
         {
             using var callers = new ApiCallers(Fixture);
-            _member = await callers.RegisteredMemberAsync(SupportIntegrationTestFixture.FirstTenant);
+            _member = await callers.RegisteredMemberAsync(SplitAppFixture.FirstTenant);
         }
 
         return _member;

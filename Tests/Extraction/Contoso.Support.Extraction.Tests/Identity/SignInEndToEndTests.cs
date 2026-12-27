@@ -3,22 +3,24 @@ using System.Net.Http.Json;
 using MMCA.Common.Shared.Auth.Requests;
 using MMCA.Common.Shared.Auth.Responses;
 using MMCA.Common.Testing.Fixtures;
-using Contoso.Support.Integration.Tests.Infrastructure;
+using Contoso.Support.Extraction.Tests.Infrastructure;
 
-namespace Contoso.Support.Integration.Tests.Identity;
+namespace Contoso.Support.Extraction.Tests.Identity;
 
 /// <summary>
-/// Sign-in end to end, against the real API host and real SQL Server: a visitor registers and signs in
-/// under the tenant named in <c>X-Tenant-Id</c>; the access token carries the tenant claim and the id; a refresh returns a token that works; an account of one tenant cannot sign in under the
-/// other; and the same email registers in both tenants.
+/// Sign-in end to end, through the gateway, against the running services and real SQL Server: a visitor
+/// registers and signs in under the tenant named in <c>X-Tenant-Id</c>; the access token carries the
+/// tenant claim and the id; a refresh returns a token that works; an account of one tenant cannot sign in
+/// under the other; and the same email registers in both tenants.
 /// </summary>
-/// <param name="fixture">The booted host and its throwaway databases, shared by the class.</param>
-public sealed class SignInEndToEndTests(SupportIntegrationTestFixture fixture)
-    : IntegrationTestBase<SupportIntegrationTestFixture>(fixture), IClassFixture<SupportIntegrationTestFixture>
+/// <param name="fixture">The running application, shared by every class.</param>
+[Collection(SplitAppCollection.Name)]
+public sealed class SignInEndToEndTests(SplitAppFixture fixture)
+    : IntegrationTestBase<SplitAppFixture>(fixture)
 {
-    private const string FirstTenant = SupportIntegrationTestFixture.FirstTenant;
+    private const string FirstTenant = SplitAppFixture.FirstTenant;
 
-    private const string SecondTenant = SupportIntegrationTestFixture.SecondTenant;
+    private const string SecondTenant = SplitAppFixture.SecondTenant;
 
     /// <summary>An endpoint of the framework's Auth controller that requires a signed-in caller.</summary>
     private const string SignedInOnlyPath = "Auth/my-sessions";

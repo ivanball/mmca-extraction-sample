@@ -13,7 +13,7 @@ namespace Contoso.Support.Architecture.Tests;
 /// <summary>
 /// Keeps the design-time factory's framework-table flags in step with the host settings they mirror.
 /// <c>EnableAuditTrail</c> and <c>EnableScheduler</c> are set by hand in the migrations project, and
-/// <c>AuditTrail:Enabled</c> / <c>Scheduler:Enabled</c> are set in the Web host's appsettings: if the
+/// <c>AuditTrail:Enabled</c> / <c>Scheduler:Enabled</c> are set in the appsettings of the host that runs the module: if the
 /// two disagree, the next scaffolded migration adds or drops a table the running model does not
 /// have, and nothing fails until a database is migrated.
 /// <para>
@@ -27,16 +27,15 @@ namespace Contoso.Support.Architecture.Tests;
 /// </summary>
 public sealed class DesignTimeFactoryHostSettingsTests
 {
-    private const string MigrationsProjectName = "Contoso.Support.Migrations.SqlServer.Orders";
-
     private static readonly string RepoRoot = ArchitectureMapBase.FindRepoRoot("Contoso.Support.slnx");
 
-    private static readonly string HostDirectory = Path.Combine(RepoRoot, "Source", "Hosts", "Contoso.Support.Web");
-
-    [Fact]
-    public void FactoryFlags_MatchTheHostSettings_InEveryEnvironment()
+    [Theory]
+    [InlineData("Orders", "Services", "Contoso.Support.Orders.Service")]
+    [InlineData("Identity", "Services", "Contoso.Support.Identity.Service")]
+    [InlineData("Billing", "Hosts", "Contoso.Support.Web")]
+    public void FactoryFlags_MatchTheHostSettings_InEveryEnvironment(string module, string hostFolder, string host)
     {
-        var model = BuildFactoryModel();
+        var model = BuildFactoryModel($"Contoso.Support.Migrations.SqlServer.{module}");
         (string Flag, string HostKey, bool FactoryValue)[] flags =
         [
             ("EnableAuditTrail", $"{AuditTrailSettings.SectionName}:{nameof(AuditTrailSettings.Enabled)}", model.FindEntityType(typeof(AuditTrailEntry)) is not null),
@@ -45,7 +44,7 @@ public sealed class DesignTimeFactoryHostSettingsTests
         ];
 
         var mismatches = new List<string>();
-        foreach (var (files, configuration) in HostConfigurations())
+        foreach (var (files, configuration) in HostConfigurations(Path.Combine(RepoRoot, "Source", hostFolder, host)))
         {
             foreach (var (flag, hostKey, factoryValue) in flags)
             {
@@ -66,19 +65,20 @@ public sealed class DesignTimeFactoryHostSettingsTests
     /// The host's effective settings for its base file alone and for the base file overlaid with each
     /// <c>appsettings.{Environment}.json</c> beside it, the order the host itself layers them in.
     /// </summary>
+    /// <param name="hostDirectory">The host's own folder.</param>
     /// <returns>Each layering, labelled by the files that produced it.</returns>
-    private static IEnumerable<(string Files, IConfiguration Configuration)> HostConfigurations()
+    private static IEnumerable<(string Files, IConfiguration Configuration)> HostConfigurations(string hostDirectory)
     {
         const string baseFile = "appsettings.json";
-        File.Exists(Path.Combine(HostDirectory, baseFile)).Should().BeTrue($"the Web host's settings are read from {HostDirectory}");
+        File.Exists(Path.Combine(hostDirectory, baseFile)).Should().BeTrue($"the host's settings are read from {hostDirectory}");
 
-        yield return (baseFile, new ConfigurationBuilder().SetBasePath(HostDirectory).AddJsonFile(baseFile).Build());
+        yield return (baseFile, new ConfigurationBuilder().SetBasePath(hostDirectory).AddJsonFile(baseFile).Build());
 
-        foreach (string environmentFile in Directory.GetFiles(HostDirectory, "appsettings.*.json").Select(Path.GetFileName).OfType<string>().Order(StringComparer.Ordinal))
+        foreach (string environmentFile in Directory.GetFiles(hostDirectory, "appsettings.*.json").Select(Path.GetFileName).OfType<string>().Order(StringComparer.Ordinal))
         {
             yield return (
                 $"{baseFile} + {environmentFile}",
-                new ConfigurationBuilder().SetBasePath(HostDirectory).AddJsonFile(baseFile).AddJsonFile(environmentFile).Build());
+                new ConfigurationBuilder().SetBasePath(hostDirectory).AddJsonFile(baseFile).AddJsonFile(environmentFile).Build());
         }
     }
 
@@ -86,8 +86,9 @@ public sealed class DesignTimeFactoryHostSettingsTests
     /// Builds the model through the migrations project's own design-time factory, found by its
     /// interface so the test does not depend on the factory's class name.
     /// </summary>
+    /// <param name="migrationsProjectName">The migrations project.</param>
     /// <returns>The finalized model the next <c>dotnet ef migrations add</c> would diff against.</returns>
-    private static IModel BuildFactoryModel()
+    private static IModel BuildFactoryModel(string migrationsProjectName)
     {
         // The test runs from bin/<configuration>/<target framework>/, and the migrations project
         // builds to the same pair under its own folder.
@@ -96,11 +97,11 @@ public sealed class DesignTimeFactoryHostSettingsTests
             RepoRoot,
             "Source",
             "Hosting",
-            MigrationsProjectName,
+            migrationsProjectName,
             "bin",
             testOutput.Parent!.Name,
             testOutput.Name,
-            $"{MigrationsProjectName}.dll");
+            $"{migrationsProjectName}.dll");
         File.Exists(assemblyPath).Should().BeTrue($"the migrations project is built before this test project, to {assemblyPath}");
 
         var factoryType = AssemblyLoadContext.Default.LoadFromAssemblyPath(assemblyPath).GetTypes()

@@ -12,13 +12,10 @@ namespace Contoso.Support.Migrations.SqlServer.Identity;
 /// by <c>migrations apply</c>/<c>database update</c>; <c>migrations add</c>/<c>script</c> never connect.
 /// </summary>
 /// <remarks>
-/// This declares the <c>Identity</c> data source plus a PLACEHOLDER top-level connection whose identity
-/// matches no real database. The Identity database is never the solution's <c>Default</c> source (the
-/// first module keeps that role). The placeholder matters because the resolver seeds <c>Default</c>
-/// from a factory's single named entry when no top-level connection exists, which would scaffold the
-/// Default-source-only framework tables (<c>ScheduledJobs</c>, the webhook subscriptions) into these
-/// migrations. They are not in the running model of this database, and EF refuses to migrate a
-/// database whose model has pending changes. The placeholder is never used to connect. Point
+/// The top-level connection string and the <c>Identity</c> entry carry the SAME value on purpose. This is the
+/// only database of the host that runs Identity, so it is that host's <c>Default</c> source, and the resolver
+/// collapses a logical name onto <c>Default</c> when the two connections match. The scaffolded model then
+/// has the framework tables that only exist there (<c>ScheduledJobs</c>), as the running one does. Point
 /// <c>SUPPORT_IDENTITY_SQL</c> at a real database to apply.
 /// </remarks>
 public sealed class DesignTimeSQLServerDbContextFactory : IDesignTimeDbContextFactory<SQLServerDbContext>
@@ -30,10 +27,7 @@ public sealed class DesignTimeSQLServerDbContextFactory : IDesignTimeDbContextFa
                 ?? "Server=localhost;Database=Support_Identity;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=True";
 
             options.DataSourceName = "Identity";
-
-            // A deliberately unmatchable placeholder: with NO top-level connection the resolver seeds
-            // Default from this factory's single named entry. Never used to connect.
-            options.ConnectionStrings = new ConnectionStringSettings { SQLServerConnectionString = "Server=localhost;Database=__AppDefaultPlaceholder" };
+            options.ConnectionStrings = new ConnectionStringSettings { SQLServerConnectionString = connectionString };
             options.DataSources["Identity"] = new DataSourceEntrySettings
             {
                 SQLServerConnectionString = connectionString,
@@ -43,12 +37,12 @@ public sealed class DesignTimeSQLServerDbContextFactory : IDesignTimeDbContextFa
             // Framework tables that only exist when the host opts in. Keep these in step with the host's
             // AuditTrail:Enabled / Scheduler:Enabled, or the scaffolded model drifts from the running one.
             // Tenancy needs no flag here: the TenantId column follows from ITenantEntity on the account.
-            // No EnableWebhooks: the webhook subscription table lives in the Default source only.
+            // No EnableWebhooks: this service publishes no webhook.
             options.EnableAuditTrail = true;
             options.EnableScheduler = true;
 
-            // The refresh sessions live with the accounts that own them (RefreshSessions:Enabled and
-            // RefreshSessions:DataSourceName = Identity in the host's settings).
+            // The refresh sessions live with the accounts that own them (RefreshSessions:Enabled in
+            // the host's settings).
             options.EnableRefreshSessions = true;
             options.AddConfigurationAssembly(typeof(Contoso.Support.Identity.Infrastructure.AssemblyReference).Assembly);
         });

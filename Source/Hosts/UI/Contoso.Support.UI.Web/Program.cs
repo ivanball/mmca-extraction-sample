@@ -76,8 +76,8 @@ builder.Services.AddScoped<ThemeService>();
 // SupportedCultures allowlist and the Development-only pseudo locale are the framework's, not a copy.
 builder.Services.AddScoped<ICultureApplier, EndpointCultureApplier>();
 
-// Server-side typed client to the API. The base address ("https+http://web") comes from config so
-// the service-discovery handler (from AddServiceDefaults) resolves the "web" API resource at runtime.
+// Server-side typed client to the API. The base address ("https+http://gateway") comes from config so
+// the service-discovery handler (from AddServiceDefaults) resolves the "gateway" resource at runtime.
 var apiBaseAddress = builder.Configuration["Api:BaseAddress"]
     ?? throw new InvalidOperationException("Api:BaseAddress is not configured.");
 // Per-visitor anonymous metering at the API (MMCA.Common 1.344.0). The API counts anonymous requests
@@ -94,7 +94,7 @@ var apiBaseAddress = builder.Configuration["Api:BaseAddress"]
 // The framework reads the API origin from Api:ApiEndpoint, while this host names its address
 // Api:BaseAddress. The value is copied across rather than configured twice, so the origin the secret
 // is gated on is always the address this client calls. The gate runs ahead of service discovery, so
-// it matches the unresolved "https+http://web", not the endpoint discovery resolves it to.
+// it matches the unresolved "https+http://gateway", not the endpoint discovery resolves it to.
 builder.Configuration.AddInMemoryCollection([new KeyValuePair<string, string?>("Api:ApiEndpoint", apiBaseAddress)]);
 builder.Services.AddTrustedCallerHeader(builder.Configuration);
 

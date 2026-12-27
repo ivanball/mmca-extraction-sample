@@ -448,6 +448,53 @@ namespace Contoso.Support.Migrations.SqlServer.Billing.Migrations
                     b.ToTable("OutboxMessages", "dbo");
                 });
 
+            modelBuilder.Entity("MMCA.Common.Infrastructure.Scheduling.ScheduledJobEntry", b =>
+                {
+                    b.Property<string>("JobName")
+                        .HasMaxLength(128)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(128)");
+
+                    b.Property<string>("CronExpression")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(128)");
+
+                    b.Property<long?>("LastDurationMs")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(2048)
+                        .HasColumnType("nvarchar(2048)");
+
+                    b.Property<string>("LastOutcome")
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<DateTime?>("LastRunOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("LockToken")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("LockedUntil")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("NextRunOn")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("JobName");
+
+                    b.HasIndex("NextRunOn")
+                        .HasDatabaseName("IX_ScheduledJobs_NextRunOn");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("NextRunOn"), new[] { "LockedUntil", "LockToken" });
+
+                    b.ToTable("ScheduledJobs", "dbo");
+                });
+
             modelBuilder.Entity("Contoso.Support.Billing.Domain.Billing.InvoiceComment", b =>
                 {
                     b.HasOne("Contoso.Support.Billing.Domain.Billing.Invoice", "Invoice")

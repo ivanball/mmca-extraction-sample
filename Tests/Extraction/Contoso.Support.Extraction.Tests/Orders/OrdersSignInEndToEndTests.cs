@@ -1,17 +1,19 @@
 using System.Net;
 using MMCA.Common.Testing.Fixtures;
-using Contoso.Support.Integration.Tests.Infrastructure;
+using Contoso.Support.Extraction.Tests.Infrastructure;
 
-namespace Contoso.Support.Integration.Tests.Orders;
+namespace Contoso.Support.Extraction.Tests.Orders;
 
 /// <summary>
-/// The Orders API with sign-in, end to end against the real API host and real SQL Server: a member
+/// The Orders API with sign-in, end to end through the gateway, against the running services and real
+/// SQL Server: a member
 /// who registered and signed in lists orders with the bearer token, a visitor without one gets 401,
 /// and the change history (<c>audit:view</c>) answers the seeded administrator but refuses a member.
 /// </summary>
-/// <param name="fixture">The booted host and its throwaway databases, shared by the class.</param>
-public sealed class OrdersSignInEndToEndTests(SupportIntegrationTestFixture fixture)
-    : IntegrationTestBase<SupportIntegrationTestFixture>(fixture), IClassFixture<SupportIntegrationTestFixture>
+/// <param name="fixture">The running application, shared by every class.</param>
+[Collection(SplitAppCollection.Name)]
+public sealed class OrdersSignInEndToEndTests(SplitAppFixture fixture)
+    : IntegrationTestBase<SplitAppFixture>(fixture)
 {
     private const string OrderHistoryPath = "Admin/AuditHistory/Order/1";
 
@@ -19,8 +21,8 @@ public sealed class OrdersSignInEndToEndTests(SupportIntegrationTestFixture fixt
     public async Task SignedInMember_ListsOrders_WithTheBearer()
     {
         using var callers = new ApiCallers(Fixture);
-        var registered = await callers.RegisteredMemberAsync(SupportIntegrationTestFixture.FirstTenant);
-        var member = await callers.SignedInAsync(SupportIntegrationTestFixture.FirstTenant, registered.Email!, registered.Password!);
+        var registered = await callers.RegisteredMemberAsync(SplitAppFixture.FirstTenant);
+        var member = await callers.SignedInAsync(SplitAppFixture.FirstTenant, registered.Email!, registered.Password!);
 
         using var response = await member.SendAsync(HttpMethod.Get, "Orders");
 
@@ -32,7 +34,7 @@ public sealed class OrdersSignInEndToEndTests(SupportIntegrationTestFixture fixt
     {
         using var callers = new ApiCallers(Fixture);
 
-        using var response = await callers.Visitor(SupportIntegrationTestFixture.FirstTenant).SendAsync(HttpMethod.Get, "Orders");
+        using var response = await callers.Visitor(SplitAppFixture.FirstTenant).SendAsync(HttpMethod.Get, "Orders");
 
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized, "the order endpoints require a signed-in caller");
     }
@@ -41,7 +43,7 @@ public sealed class OrdersSignInEndToEndTests(SupportIntegrationTestFixture fixt
     public async Task Member_ReadingTheChangeHistory_Gets403()
     {
         using var callers = new ApiCallers(Fixture);
-        var member = await callers.RegisteredMemberAsync(SupportIntegrationTestFixture.FirstTenant);
+        var member = await callers.RegisteredMemberAsync(SplitAppFixture.FirstTenant);
 
         using var response = await member.SendAsync(HttpMethod.Get, OrderHistoryPath);
 
@@ -64,7 +66,7 @@ public sealed class OrdersSignInEndToEndTests(SupportIntegrationTestFixture fixt
     {
         using var callers = new ApiCallers(Fixture);
 
-        using var response = await callers.Visitor(SupportIntegrationTestFixture.FirstTenant).SendAsync(HttpMethod.Get, OrderHistoryPath);
+        using var response = await callers.Visitor(SplitAppFixture.FirstTenant).SendAsync(HttpMethod.Get, OrderHistoryPath);
 
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized, "the change history is no longer anonymous");
     }

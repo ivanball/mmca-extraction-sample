@@ -5,7 +5,7 @@ using MMCA.Common.Infrastructure.Persistence.InternalCommands.Administration;
 namespace Contoso.Support.Architecture.Tests.Orders;
 
 /// <summary>
-/// Pins the Web host's webhook settings for the worked example (item 35), read from the same
+/// Pins the Orders service's webhook settings for the worked example (item 35), read from the same
 /// <c>appsettings.json</c> plus <c>appsettings.{Environment}.json</c> layering the host applies, so no
 /// host is started and no database is involved.
 /// <list type="bullet">
@@ -31,8 +31,8 @@ public sealed class WebhookHostSettingsTests
     private static readonly string HostDirectory = Path.Combine(
         ArchitectureMapBase.FindRepoRoot("Contoso.Support.slnx"),
         "Source",
-        "Hosts",
-        "Contoso.Support.Web");
+        "Services",
+        "Contoso.Support.Orders.Service");
 
     private static readonly string InternalCommandsEnabledKey =
         $"{InternalCommandsSettings.SectionName}:{nameof(InternalCommandsSettings.Enabled)}";
@@ -84,7 +84,7 @@ public sealed class WebhookHostSettingsTests
     private static IEnumerable<(string Files, IConfiguration Configuration)> HostConfigurations()
     {
         const string baseFile = "appsettings.json";
-        File.Exists(Path.Combine(HostDirectory, baseFile)).Should().BeTrue($"the Web host's settings are read from {HostDirectory}");
+        File.Exists(Path.Combine(HostDirectory, baseFile)).Should().BeTrue($"the Orders service's settings are read from {HostDirectory}");
 
         yield return (baseFile, new ConfigurationBuilder().SetBasePath(HostDirectory).AddJsonFile(baseFile).Build());
 

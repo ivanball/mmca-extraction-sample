@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The end-to-end tier: the whole split application, each host a process of its own, with SQL Server
+       and RabbitMQ in containers. It sits OUTSIDE Contoso.Support.slnx on purpose, so the default test run
+       needs no Docker; Contoso.Support.Integration.slnx builds and runs it. -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="AwesomeAssertions" />
+    <PackageReference Include="MMCA.Common.Testing" />
+    <PackageReference Include="Testcontainers.MsSql" />
+    <PackageReference Include="Testcontainers.RabbitMq" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The contracts a client of the API sees. No host and no module code: the tests talk HTTP. -->
+    <ProjectReference Include="..\..\..\Source\Modules\Billing\Contoso.Support.Billing.Shared\Contoso.Support.Billing.Shared.csproj" />
+    <ProjectReference Include="..\..\..\Source\Modules\Orders\Contoso.Support.Orders.Shared\Contoso.Support.Orders.Shared.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Build order only: the fixture starts each host from its own output folder. -->
+    <ProjectReference Include="..\..\..\Source\Hosts\Contoso.Support.Gateway\Contoso.Support.Gateway.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\..\Source\Hosts\Contoso.Support.Web\Contoso.Support.Web.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\..\Source\Services\Contoso.Support.Identity.Service\Contoso.Support.Identity.Service.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\..\Source\Services\Contoso.Support.Orders.Service\Contoso.Support.Orders.Service.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+</Project>
